@@ -17,6 +17,7 @@ import { registerAiTools } from './tools/ai.js';
 import { registerPhotoTools } from './tools/photos.js';
 import { registerHealthcheckTools } from './tools/health.js';
 import { registerLoginTools } from './tools/login.js';
+import { serveHttp, httpPortFromEnv } from './http.js';
 
 await loadDotenvSafely();
 
@@ -38,7 +39,7 @@ const getClient = makeGetClient();
 // then DISCARDED IN SILENCE — the process would sit there having never attached,
 // saying nothing on either channel. stderr is where it goes because stdout is
 // the MCP wire, and it is where `banner` already writes.
-serveStdio(() => createMcpServer<typeof getClient>({
+const factory = () => createMcpServer<typeof getClient>({
   name: 'skylight-mcp',
   version: '1.8.0', // x-release-please-version
   banner: 'skylight-mcp ready',
@@ -60,8 +61,17 @@ serveStdio(() => createMcpServer<typeof getClient>({
     registerHealthcheckTools,
     registerLoginTools,
   ],
-}), {
-  onerror: (error) => {
-    console.error('skylight-mcp: stdio serving error —', error);
-  },
 });
+
+// Fork addition: when MCP_HTTP_PORT is set (the Docker image sets it), serve
+// streamable HTTP behind a bearer token instead of stdio. See DOCKER.md.
+const httpPort = httpPortFromEnv();
+if (httpPort !== undefined) {
+  serveHttp(factory, httpPort);
+} else {
+  serveStdio(factory, {
+    onerror: (error) => {
+      console.error('skylight-mcp: stdio serving error —', error);
+    },
+  });
+}
