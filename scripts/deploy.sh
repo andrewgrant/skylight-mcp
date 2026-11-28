@@ -45,8 +45,8 @@ if [[ "$status" != "healthy" ]]; then
 fi
 
 echo
-echo "MCP endpoint: http://$(hostname):3104/mcp  (Authorization: Bearer \$MCP_HTTP_TOKEN)"
-echo "health:       http://$(hostname):3104/health"
+echo "MCP endpoint: http://127.0.0.1:3105/mcp  (Authorization: Bearer \$MCP_HTTP_TOKEN)"
+echo "health:       http://127.0.0.1:3105/health"
 echo
 echo "logs:         docker compose logs -f skylight-mcp"
 echo "stop:         docker compose down"

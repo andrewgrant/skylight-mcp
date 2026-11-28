@@ -7,7 +7,9 @@ services:
     container_name: skylight-mcp
     restart: unless-stopped
     ports:
-      - "3104:3000"
+      # Loopback only: it holds a Skylight login. Reach it from other hosts
+      # through Caddy on doghouse, not by publishing the port.
+      - "127.0.0.1:3105:3000"
     # SKYLIGHT_EMAIL, SKYLIGHT_PASSWORD and MCP_HTTP_TOKEN come from .env
     # (never committed). See DOCKER.md.
     env_file: .env

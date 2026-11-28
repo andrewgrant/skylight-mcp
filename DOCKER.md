@@ -27,14 +27,14 @@ upstream code. Setup notes and decisions live in `andrewgrant/home-infra`
    ```
 
 2. `scripts/deploy.sh` builds the image, starts container `skylight-mcp` on host
-   port 3104 and waits for it to report healthy.
+   port 3105 and waits for it to report healthy.
 
 The Skylight token cache is kept in the named volume `skylight-mcp-data`
 (`/app/data`), so restarts don't log in again (Skylight's login endpoint is
 rate-limited). If Skylight emails a 6-digit login code, call the
 `skylight_submit_login_code` tool.
 
-With Mini Deploy, point it at this repo's `Dockerfile`, map port 3104 to 3000,
+With Mini Deploy, point it at this repo's `Dockerfile`, map 127.0.0.1:3105 to 3000,
 mount the named volume `skylight-mcp-data` at `/app/data`, set the three
 environment variables in its runtime settings, and use `/health` as the health
 URL.
