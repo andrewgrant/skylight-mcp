@@ -1,0 +1,19 @@
+name: skylight-mcp
+
+services:
+  skylight-mcp:
+    build: .
+    image: skylight-mcp:latest
+    container_name: skylight-mcp
+    restart: unless-stopped
+    ports:
+      - "3104:3000"
+    # SKYLIGHT_EMAIL, SKYLIGHT_PASSWORD and MCP_HTTP_TOKEN come from .env
+    # (never committed). See DOCKER.md.
+    env_file: .env
+    volumes:
+      - skylight-mcp-data:/app/data
+
+volumes:
+  skylight-mcp-data:
+    name: skylight-mcp-data
